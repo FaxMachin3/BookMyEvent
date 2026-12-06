@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/bootstrap.php'; ?>
 <!DOCTYPE html>
 <html>
 <head>
@@ -94,9 +95,9 @@ src:url(font.otf);
 <div class="header">
 	  <a href="main.php" class="logo">BookMyEvent</a>
 	  <div class="header-right">
-		<a href="myprofile.php">Welcome <?php echo $_SESSION['name']; ?>!</a>
+		<a href="myprofile.php">Welcome <?php echo escape_html($_SESSION['name']); ?>!</a>
 		<a href="main.php">Home</a>
-		<a href="signout.php">Logout</a>
+		<form action="signout.php" method="post" style="display:inline"><?php echo csrf_field(); ?><button type="submit">Logout</button></form>
 	  </div>
 </div>
 
