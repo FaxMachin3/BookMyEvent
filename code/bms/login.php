@@ -1,3 +1,27 @@
+<?php
+require_once __DIR__ . '/bootstrap.php';
+if (!empty($_SESSION['name'])) redirect_to('main.php');
+$err = '';
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    $username = post_text('luser');
+    $password = $_POST['lpass'] ?? null;
+    try {
+        $row = database_query('SELECT user, pass FROM details WHERE user = ? LIMIT 1', 's', $username)->get_result()->fetch_assoc();
+        // Legacy plain-text passwords are never accepted. See the CLI migration/reset instructions.
+        if ($row && is_string($password) && password_verify($password, $row['pass'])) {
+            if (password_needs_rehash($row['pass'], PASSWORD_DEFAULT)) {
+                database_query('UPDATE details SET pass = ? WHERE user = ?', 'ss', password_hash($password, PASSWORD_DEFAULT), $username);
+            }
+            login_user($row['user']);
+            redirect_to('main.php');
+        }
+        $err = 'Check your username or password. Legacy accounts require a password reset.';
+    } catch (Throwable $error) {
+        http_response_code(503);
+        $err = 'Login is temporarily unavailable.';
+    }
+}
+?>
 <!DOCTYPE html>
 <html>
 <head>
@@ -102,58 +126,19 @@ font-size: 10px;
 </head>
 <body>
 
-<?php
 
-if(!isset($_SESSION['name']))
-{
-	// Create connection
-	$conn = mysqli_connect("localhost","root","","bms");
-
-	// Check connection
-	if ($conn->connect_error) {
-		die("Connection failed: " . $conn->connect_error);
-	} 
-
-	function test_input($data) {
-	  $data = trim($data);
-	  $data = stripslashes($data);
-	  $data = htmlspecialchars($data);
-	  return $data;
-	}
-
-	$err="";
-
-	if ($_SERVER["REQUEST_METHOD"] == "POST") {
-		if(isset($_POST["submit"]))
-			{
-				$luser=test_input($_POST["luser"]);
-				$lpass=test_input($_POST["lpass"]);
-				$query=mysqli_query($conn,"select * from details where user='$luser' and pass='$lpass'");
-				if(mysqli_num_rows($query)>0)
-					{
-						$_SESSION['name']=$luser;
-						header("location:main.php");
-					}
-				else
-						$err="Check your username or password";
-			}
-	}
-	mysqli_close($conn);
-}
-else
-	header("location:main.php");
-?>
 
 <div id="login">
 <h1 style="position:relative;left:10px;"><strong>Welcome! Please login.</strong></h1>
-<form method="post" action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]);?>" >
+<form method="post" action="login.php" >
+<?php echo csrf_field(); ?>
 <fieldset>
 <p><strong>Username:</strong>
-<input type="text" name="luser" placeholder="Username" value="<?php if (isset($_POST['luser'])) echo $_POST['luser']; ?>" required></p>
+<input type="text" name="luser" placeholder="Username" value="<?php if (isset($_POST['luser'])) echo escape_html(post_text('luser')); ?>" required></p>
 <p><strong>Password:</strong>
-<input type="password" name="lpass" placeholder="Password" value="<?php if (isset($_POST['lpass'])) echo $_POST['lpass']; ?>" required></p>
+<input type="password" name="lpass" placeholder="Password"  required></p>
 <p style="color:#F8F8FF;"><a href="#" style="color:#F8F8FF;">Forgot Password?</a> <size><input type="checkbox" checked="checked" name="remember">Remember me</size></p>	
-<p><span class="error"><?php echo $err;?></span></p>
+<p><span class="error"><?php echo escape_html($err);?></span></p>
 <p><input type="submit" name="submit" value="login"></p>
 </fieldset>
 </form>

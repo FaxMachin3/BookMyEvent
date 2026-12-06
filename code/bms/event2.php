@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/bootstrap.php'; ?>
 <!DOCTYPE html>
 <html>
 
@@ -82,6 +83,7 @@ if(!isset($_SESSION['name']))
 
 <div><center>
 <form method="post" action="book2.php">
+<?php echo csrf_field(); ?>
 <input type="submit" value="REGISTER" onclick="myFunc()"></p></a></center>
 </form>
 </div>

@@ -1,3 +1,30 @@
+<?php
+require_once __DIR__ . '/bootstrap.php';
+require_user();
+$err = $emailErr = $mobErr = '';
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST['submit'])) {
+    $leader = post_text('tleader'); $team = post_text('tname');
+    $email = post_text('temail'); $mobile = post_text('tmob');
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 30) $emailErr = 'Invalid email (maximum 30 bytes).';
+    if (!preg_match('/^[0-9]{10}$/D', $mobile)) $mobErr = 'Enter a 10-digit phone number.';
+    if ($leader === '' || $team === '' || strlen($leader) > 30 || strlen($team) > 30) $err = 'Leader and team must contain 1–30 bytes.';
+    if ($err === '' && $emailErr === '' && $mobErr === '') {
+        try {
+            $existing = database_query('SELECT email FROM bookdetails WHERE email = ? OR mob = ? LIMIT 1', 'ss', $email, $mobile)->get_result()->fetch_assoc();
+            if ($existing) $err = 'You are already registered.';
+            else {
+                database_query('INSERT INTO bookdetails (tleader,tname,email,mob) VALUES (?,?,?,?)', 'ssss', $leader, $team, $email, $mobile);
+                $_SESSION['tleader'] = $leader; $_SESSION['tname'] = $team;
+                $_SESSION['temail'] = $email; $_SESSION['tmob'] = $mobile;
+                redirect_to('pay.php');
+            }
+        } catch (Throwable $error) {
+            http_response_code(503);
+            $err = 'Booking is temporarily unavailable.';
+        }
+    }
+}
+?>
 <!DOCTYPE html>
 <html>
 <head>
@@ -94,79 +121,24 @@ form fieldset a:hover { text-decoration: underline; }
 </head>
 <body>
 
-<?php
-if(!isset($_SESSION['name']))
-	header("location:login.php");
-else
-{
-	// Create connection
-	$conn = mysqli_connect("localhost","root","","bms");
 
-	// Check connection
-	if ($conn->connect_error) {
-		die("Connection failed: " . $conn->connect_error);
-	} 
-
-	function test_input($data) {
-	  $data = trim($data);
-	  $data = stripslashes($data);
-	  $data = htmlspecialchars($data);
-	  return $data;
-	}
-
-	$err=$emailErr=$mobErr="";
-	$flag=FALSE;
-
-	if ($_SERVER["REQUEST_METHOD"] == "POST") {
-		if(isset($_POST["submit"]))
-			{
-				$tleader=test_input($_POST["tleader"]);
-				$tname=test_input($_POST["tname"]);
-				$temail=test_input($_POST["temail"]);
-				$tmob=test_input($_POST["tmob"]);
-				if(!filter_var($temail, FILTER_VALIDATE_EMAIL)){
-					$emailErr="Invalid email format";
-					$flag=TRUE;
-				}
-				if(!(strlen($tmob)==10) || !is_numeric($tmob)) {
-					$mobErr = 'Invalid phone number';
-					$flag=TRUE;
-				}
-				$query=mysqli_query($conn,"select * from bookdetails where email='$temail' or mob='$tmob'");
-				if(mysqli_num_rows($query)>0){
-					$err="You are already registered";
-					$flag=TRUE;
-				}
-				if($flag==FALSE)
-				{
-					mysqli_query($conn,"insert into bookdetails (tleader,tname,email,mob) values ('$tleader','$tname','$temail','$tmob')");
-					$_SESSION['tleader']=$tleader;
-					$_SESSION['tname']=$tname;
-					$_SESSION['temail']=$temail;
-					$_SESSION['tmob']=$tmob;
-					header("location:pay.php");
-				}
-			}
-	}
-	mysqli_close($conn);
-}
-?>
 
 <div id="register">
 <h1 style="position:relative;left:10px;"><strong>GAME ON!</strong></h1>
-<form method="post" action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]);?>">
+<form method="post" action="book2.php">
+<?php echo csrf_field(); ?>
 <fieldset>
 <p><strong>Team Leader:</strong>
-<input type="text" name="tleader" placeholder="Enter leader name" value="<?php if (isset($_POST['tleader'])) echo $_POST['tleader']; ?>" required></p>
+<input type="text" name="tleader" placeholder="Enter leader name" value="<?php if (isset($_POST['tleader'])) echo escape_html(post_text('tleader')); ?>" required></p>
 <p><strong>Team Name:</strong>
-<input type="text" name="tname" placeholder="Enter team name" value="<?php if (isset($_POST['tname'])) echo $_POST['tname']; ?>" required></p>
+<input type="text" name="tname" placeholder="Enter team name" value="<?php if (isset($_POST['tname'])) echo escape_html(post_text('tname')); ?>" required></p>
 <p><strong>Email:</strong>
-<input type="text" name="temail" placeholder="example@bms.com" value="<?php if (isset($_POST['temail'])) echo $_POST['temail']; ?>" required></p>
-<p><span class="error"><?php echo $emailErr;?></span></p>
+<input type="text" name="temail" placeholder="example@bms.com" value="<?php if (isset($_POST['temail'])) echo escape_html(post_text('temail')); ?>" required></p>
+<p><span class="error"><?php echo escape_html($emailErr);?></span></p>
 <p><strong>Mobile no.:</strong>
-<input type="text" name="tmob" placeholder="e.g. 9090909090" value="<?php if (isset($_POST['tmob'])) echo $_POST['tmob']; ?>" required></p>
-<p><span class="error"><?php echo $mobErr;?></span></p>
-<p><span class="error"><?php echo $err;?></span></p>
+<input type="text" name="tmob" placeholder="e.g. 9090909090" value="<?php if (isset($_POST['tmob'])) echo escape_html(post_text('tmob')); ?>" required></p>
+<p><span class="error"><?php echo escape_html($mobErr);?></span></p>
+<p><span class="error"><?php echo escape_html($err);?></span></p>
 <p><input type="submit" name="submit" value="Pay"></p>
 </fieldset>
 </form>

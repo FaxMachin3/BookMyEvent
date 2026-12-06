@@ -1,0 +1,18 @@
+name: Security regression checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mysqli
+          coverage: none
+      - run: find code database tests -name '*.php' -exec php -l {} \;
+      - run: php tests/security.php
+      - run: python3 tests/http_security.py php

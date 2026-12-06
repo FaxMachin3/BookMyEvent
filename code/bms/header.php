@@ -1,9 +1,3 @@
-<?php session_start(); ?>
-
 <?php
-
-if(!isset($_SESSION['name']))
-	include 'head1.php';
-else
-	include 'head2.php';
-?>
+require_once __DIR__ . '/bootstrap.php';
+include empty($_SESSION['name']) ? 'head1.php' : 'head2.php';

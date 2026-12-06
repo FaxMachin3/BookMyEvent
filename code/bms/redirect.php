@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/bootstrap.php'; require_user(); ?>
 <html>
 <head>
 <link rel="stylesheet" type="text/css" href="styles.css">
@@ -14,19 +15,10 @@
 <body>
 
 <?php
-if(!isset($_SESSION['name']))
-	header("location:login.php");
-else
-{
-	if ($_SERVER["REQUEST_METHOD"] == "POST") {
-		if($_POST["pay"]=="paytm")
-			include 'paytm.php';
-		else if ($_POST["pay"]=="pag")
-			include 'pag.php';
-		else
-			echo "Please! Select an input.";
-	}
-}
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') { http_response_code(405); header('Allow: POST'); }
+elseif (post_text('pay') === 'paytm') include 'paytm.php';
+elseif (post_text('pay') === 'pag') include 'pag.php';
+else { http_response_code(400); echo 'Select a payment method.'; }
 ?>
 
 </body>

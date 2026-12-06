@@ -1,3 +1,19 @@
+<?php
+require_once __DIR__ . '/bootstrap.php';
+require_user();
+$name = $email = $user = $mob = '';
+$msg = 'Sorry! You have no bookings';
+try {
+    $row = database_query('SELECT name,email,user,mob FROM details WHERE user = ? LIMIT 1', 's', $_SESSION['name'])->get_result()->fetch_assoc();
+    if (!$row) { unset($_SESSION['name']); redirect_to('login.php'); }
+    $name = $row['name']; $email = $row['email']; $user = $row['user']; $mob = $row['mob'];
+    $booking = database_query('SELECT email FROM bookdetails WHERE email = ? LIMIT 1', 's', $email)->get_result()->fetch_assoc();
+    if ($booking) $msg = 'CSGO';
+} catch (Throwable $error) {
+    http_response_code(503);
+    $msg = 'Profile is temporarily unavailable.';
+}
+?>
 <html>
 <head>
 <link rel="stylesheet" type="text/css" href="styles.css">
@@ -45,56 +61,23 @@ width: 280px;
 
 <body>
 
-<?php
-if(!isset($_SESSION['name']))
-	header("location:login.php");
-else
-{
-	// Create connection
-	$conn = mysqli_connect("localhost","root","","bms");
-	$user=$_SESSION['name'];
-	// Check connection
-	$msg="";
-	if ($conn->connect_error) {
-		die("Connection failed: " . $conn->connect_error);
-	}
-	$query=mysqli_query($conn,"select * from details where user='$user'");
-	if(mysqli_num_rows($query)>0)
-		{
-			while($row = mysqli_fetch_assoc($query)) 
-			{
-				$name=$row["name"];
-				$email=$row["email"];
-				$user=$row["user"];
-				$mob=$row['mob'];
-			}
-			$query1=mysqli_query($conn,"select * from bookdetails where email='$email'");
-			if(mysqli_num_rows($query1)>0)
-					$msg="CSGO";
-			else
-				$msg="Sorry! You have no bookings";
-		}
-	else
-		header("location:login.php");
-	mysqli_close($conn);
-}
-?>
+
 
 <div class="block" style="width:1240px;height:380px">
 
-<center><h1 style="color:#ff3232"><u>HELLO</u>, <i><?php echo $_SESSION['name']; ?></i></h1>
+<center><h1 style="color:#ff3232"><u>HELLO</u>, <i><?php echo escape_html($_SESSION['name']); ?></i></h1>
 
 <div>
 <p><b style="color:#ff3232">Your Details</b></p>
-<p><u>Name</u>: <?php echo $name; ?></p>
-<p><u>Mail ID</u>: <?php echo $email; ?></p>
-<p><u>Username</u>: <?php echo $user; ?></p>
-<p><u>Contact</u>: <?php echo $mob; ?></p>
+<p><u>Name</u>: <?php echo escape_html($name); ?></p>
+<p><u>Mail ID</u>: <?php echo escape_html($email); ?></p>
+<p><u>Username</u>: <?php echo escape_html($user); ?></p>
+<p><u>Contact</u>: <?php echo escape_html($mob); ?></p>
 </div>
 <br>
 <div>
 <p><b style="color:#ff3232">Your Bookings</b></p>
-<p><?php echo $msg; ?></p>
+<p><?php echo escape_html($msg); ?></p>
 </div>
 
 </center>

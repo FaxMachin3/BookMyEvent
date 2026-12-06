@@ -39,10 +39,7 @@ CREATE TABLE `bookdetails` (
 -- Dumping data for table `bookdetails`
 --
 
-INSERT INTO `bookdetails` (`tleader`, `tname`, `email`, `mob`) VALUES
-('Prateek Jha', 'JMD', 'prateek@gmail.com', '9470928816'),
-('Subham Raj', 'NIP', 'subhamraj4114@gmail.com', '8260602263'),
-('srer', 'fyy', 'subhamraj414@gmail.com', '8888888888');
+-- No personal records or default credentials are shipped.
 
 -- --------------------------------------------------------
 
@@ -55,18 +52,14 @@ CREATE TABLE `details` (
   `email` varchar(50) NOT NULL,
   `mob` varchar(10) NOT NULL,
   `user` varchar(20) NOT NULL,
-  `pass` varchar(30) NOT NULL
+  `pass` varchar(255) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 --
 -- Dumping data for table `details`
 --
 
-INSERT INTO `details` (`name`, `email`, `mob`, `user`, `pass`) VALUES
-('Nishant Prakash', 'nishant@gmail.com', '9999999999', 'nishant', '1234'),
-('Prateek Jha', 'prateek@gmail.com', '9470928816', 'prateek', '1234'),
-('Raashi', 'raashi@gmail.com', '8888888888', 'raashi', '1234'),
-('Subham Raj', 'subhamraj4114@gmail.com', '8260602263', 'subham', '1234');
+-- No personal records or default credentials are shipped.
 
 --
 -- Indexes for dumped tables
@@ -85,9 +78,12 @@ ALTER TABLE `bookdetails`
 ALTER TABLE `details`
   ADD PRIMARY KEY (`user`,`email`),
   ADD UNIQUE KEY `user` (`user`,`email`),
-  ADD UNIQUE KEY `mob` (`mob`);
+  ADD UNIQUE KEY `mob` (`mob`),
+  ADD UNIQUE KEY `username_unique` (`user`),
+  ADD UNIQUE KEY `email_unique` (`email`);
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+

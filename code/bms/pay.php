@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/bootstrap.php'; require_user(); ?>
 <html>
 <head>
 <link rel="stylesheet" type="text/css" href="styles.css">
@@ -44,15 +45,13 @@ width: 280px;
 
 <body>
 <center>
-<?php
-if(!isset($_SESSION['name']))
-	header("location:login.php");
-?>
+
 
 <div class="block" style="width:1240px;height:300px">
 
 <center><h2 style="color:#ff3232"><u>Select the mode of payment</u></h1>
 <form action="redirect.php" method="post">
+<?php echo csrf_field(); ?>
 <input type="radio" name="pay" value="paytm"><img src="Paytm_logo.png" width="100px" height="40px"><br>
 <br>
 <input type="radio" name="pay" value="pag"><img src="pag1.png" width="100px" height="40px"><br>
